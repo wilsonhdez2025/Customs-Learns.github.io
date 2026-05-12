@@ -1,0 +1,751 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans);font-size:14px;color:var(--color-text-primary)}
+.app{display:flex;flex-direction:column}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-bottom:0.5px solid var(--color-border-tertiary);background:var(--color-background-primary)}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-icon{width:34px;height:34px;background:#0C447C;border-radius:8px;display:flex;align-items:center;justify-content:center}
+.brand-icon i{color:#fff;font-size:18px}
+.brand-name{font-size:14px;font-weight:500}
+.brand-sub{font-size:11px;color:var(--color-text-secondary);margin-top:1px}
+.drive-badge{display:flex;align-items:center;gap:6px;padding:5px 12px;border:0.5px solid var(--color-border-secondary);border-radius:20px;font-size:12px;cursor:pointer;transition:all 0.15s}
+.drive-badge:hover{background:var(--color-background-secondary)}
+.drive-dot{width:8px;height:8px;border-radius:50%;background:#ccc}
+.drive-dot.connected{background:#3B6D11}
+
+.nav{display:flex;gap:0;padding:0 18px;background:var(--color-background-secondary);border-bottom:0.5px solid var(--color-border-tertiary);overflow-x:auto}
+.nb{padding:10px 14px;font-size:12.5px;font-weight:500;cursor:pointer;border:none;background:transparent;color:var(--color-text-secondary);border-bottom:2px solid transparent;margin-bottom:-0.5px;white-space:nowrap;transition:all 0.15s;display:flex;align-items:center;gap:5px}
+.nb:hover{color:var(--color-text-primary)}
+.nb.active{color:#0C447C;border-bottom-color:#0C447C}
+.nbadge{background:#0C447C;color:#fff;font-size:10px;padding:1px 5px;border-radius:10px}
+
+.content{padding:20px 18px}
+.sec-label{font-size:11px;font-weight:500;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:10px}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:14px 16px;margin-bottom:14px}
+.card-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.card-ttl{font-size:13px;font-weight:500;display:flex;align-items:center;gap:6px}
+.card-ttl i{color:#0C447C;font-size:15px}
+
+/* DRIVE PANEL */
+.drive-panel{background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:16px;margin-bottom:14px}
+.drive-header{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.drive-icon-lg{width:36px;height:36px;border-radius:8px;background:#E6F1FB;display:flex;align-items:center;justify-content:center}
+.drive-icon-lg i{color:#0C447C;font-size:18px}
+.drive-status-row{display:flex;align-items:center;gap:8px;font-size:13px}
+.drive-folders{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.folder-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:10px 12px;cursor:pointer;transition:all 0.15s;display:flex;align-items:center;gap:8px}
+.folder-card:hover{border-color:#0C447C}
+.folder-card.selected{border-color:#0C447C;background:#E6F1FB}
+.folder-card i{color:#BA7517;font-size:16px}
+.folder-name{font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.folder-count{font-size:11px;color:var(--color-text-secondary)}
+input[type=text]{width:100%;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);padding:7px 10px;font-size:13px;background:var(--color-background-primary);color:var(--color-text-primary)}
+input[type=text]:focus{outline:none;border-color:#0C447C}
+
+/* CASILLAS CT-COA-0125 */
+.casillas-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+.casilla-item{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:10px 12px;transition:all 0.15s}
+.casilla-item:hover{border-color:var(--color-border-secondary)}
+.casilla-num{font-size:10px;font-weight:500;color:#0C447C;text-transform:uppercase;letter-spacing:0.03em;margin-bottom:3px}
+.casilla-name{font-size:12.5px;font-weight:500;margin-bottom:4px}
+.casilla-norma{font-size:11px;color:var(--color-text-secondary);line-height:1.4;margin-bottom:6px}
+.casilla-toggle{display:flex;align-items:center;gap:6px;font-size:11px;cursor:pointer}
+.casilla-toggle input{accent-color:#0C447C;width:13px;height:13px;cursor:pointer}
+.casilla-sev{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:10px;font-size:10px;font-weight:500;margin-left:auto}
+.sev-c{background:#FCEBEB;color:#791F1F}
+.sev-m{background:#FAEEDA;color:#633806}
+.sev-b{background:#EAF3DE;color:#27500A}
+
+/* UPLOAD */
+.upload-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.drop-zone{border:1.5px dashed var(--color-border-secondary);border-radius:var(--border-radius-lg);padding:22px;text-align:center;cursor:pointer;transition:all 0.15s;background:var(--color-background-secondary);position:relative}
+.drop-zone:hover{border-color:#0C447C;background:#E6F1FB20}
+.drop-zone input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.drop-icon{font-size:26px;color:var(--color-text-tertiary);display:block;margin-bottom:7px}
+.drop-label{font-size:13px;font-weight:500}
+.drop-sub{font-size:11px;color:var(--color-text-secondary);margin-top:3px}
+.file-row{display:flex;align-items:center;gap:8px;padding:7px 10px;background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);font-size:12px;margin-top:5px}
+.file-row i{color:#0C447C;font-size:14px;flex-shrink:0}
+.file-nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+.file-sz{font-size:11px;color:var(--color-text-secondary);white-space:nowrap}
+.file-rm{background:none;border:none;cursor:pointer;color:var(--color-text-tertiary);font-size:13px;padding:2px}
+.file-rm:hover{color:#A32D2D}
+.drive-files-list{border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);overflow:hidden}
+.drive-file-item{display:flex;align-items:center;gap:8px;padding:7px 10px;font-size:12px;border-bottom:0.5px solid var(--color-border-tertiary);cursor:pointer;transition:all 0.15s}
+.drive-file-item:last-child{border-bottom:none}
+.drive-file-item:hover{background:var(--color-background-secondary)}
+.drive-file-item.sel{background:#E6F1FB}
+.drive-file-item i{font-size:14px;flex-shrink:0}
+.dfi-pdf{color:#A32D2D} .dfi-xls{color:#3B6D11} .dfi-xml{color:#854F0B}
+
+/* RUN */
+.run-card{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg)}
+.btn-run{display:flex;align-items:center;gap:7px;padding:10px 22px;font-size:13px;font-weight:500;background:#0C447C;color:#fff;border:none;border-radius:var(--border-radius-md);cursor:pointer;transition:all 0.15s}
+.btn-run:hover{background:#042C53}
+.btn-run:disabled{opacity:0.5;cursor:not-allowed}
+.progress-wrap{display:none;margin-top:12px}
+.progress-wrap.vis{display:block}
+.pbar-track{height:5px;background:var(--color-background-secondary);border-radius:3px;overflow:hidden}
+.pbar-fill{height:100%;background:#0C447C;width:0%;transition:width 0.5s}
+.psteps{display:flex;flex-direction:column;gap:5px;margin-top:10px}
+.pstep{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--color-text-secondary)}
+.pstep.done{color:#27500A}
+.pstep.cur{color:var(--color-text-primary);font-weight:500}
+.pstep i{font-size:13px;flex-shrink:0}
+
+/* RESULTADOS */
+.res-toolbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.stat-pills{display:flex;gap:6px;flex-wrap:wrap}
+.spill{padding:4px 11px;border-radius:20px;font-size:11px;font-weight:500;display:flex;align-items:center;gap:4px}
+.sp-ok{background:#EAF3DE;color:#27500A}
+.sp-wn{background:#FAEEDA;color:#633806}
+.sp-er{background:#FCEBEB;color:#791F1F}
+.sp-in{background:#E6F1FB;color:#0C447C}
+.table-wrap{overflow-x:auto;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg)}
+table{width:100%;border-collapse:collapse;font-size:12px;min-width:700px}
+thead th{background:var(--color-background-secondary);padding:8px 10px;text-align:left;font-weight:500;font-size:10.5px;text-transform:uppercase;letter-spacing:0.04em;color:var(--color-text-secondary);border-bottom:0.5px solid var(--color-border-tertiary);white-space:nowrap}
+tbody td{padding:8px 10px;border-bottom:0.5px solid var(--color-border-tertiary);vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:var(--color-background-secondary)}
+.cell-st{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:10px;font-size:10.5px;font-weight:500;white-space:nowrap}
+.st-ok{background:#EAF3DE;color:#27500A}
+.st-wn{background:#FAEEDA;color:#633806}
+.st-er{background:#FCEBEB;color:#791F1F}
+.export-row{display:flex;align-items:center;justify-content:space-between;margin-top:12px;padding:11px 14px;background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg)}
+.btn-exp{display:flex;align-items:center;gap:6px;padding:8px 16px;font-size:12.5px;font-weight:500;background:#27500A;color:#fff;border:none;border-radius:var(--border-radius-md);cursor:pointer}
+.btn-exp:hover{background:#173404}
+button.sm{padding:7px 12px;font-size:12px;font-weight:500;cursor:pointer;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary)}
+button.sm:hover{background:var(--color-background-secondary)}
+button.sm.pri{background:#0C447C;color:#fff;border-color:#0C447C}
+button.sm.pri:hover{background:#042C53}
+.toast{background:#0C447C;color:#fff;padding:9px 14px;border-radius:var(--border-radius-md);font-size:12.5px;display:none;align-items:center;gap:7px;margin-top:10px}
+.toast.vis{display:flex}
+.group-header{grid-column:1/-1;padding:6px 0 2px;border-bottom:0.5px solid var(--color-border-tertiary);margin-bottom:4px}
+.group-title{font-size:11px;font-weight:500;color:#0C447C;display:flex;align-items:center;gap:5px}
+textarea{width:100%;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);padding:8px 10px;font-size:12.5px;font-family:var(--font-sans);resize:vertical;background:var(--color-background-primary);color:var(--color-text-primary);line-height:1.6}
+textarea:focus{outline:none;border-color:#0C447C}
+select{width:100%;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);padding:7px 10px;font-size:12.5px;background:var(--color-background-primary);color:var(--color-text-primary)}
+select:focus{outline:none;border-color:#0C447C}
+</style>
+
+<h2 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">Plataforma CT-COA-0125 — Revisión de declaraciones de importación</h2>
+
+<div class="app">
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-icon"><i class="ti ti-file-certificate" aria-hidden="true"></i></div>
+    <div>
+      <div class="brand-name">CT-COA-0125 · Revisor de Declaraciones</div>
+      <div class="brand-sub">Cumplimiento de Obligaciones Aduaneras y Cambiarias · DIAN</div>
+    </div>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px">
+    <div class="drive-badge" id="drive-badge" onclick="toggleDriveModal()">
+      <div class="drive-dot" id="drive-dot"></div>
+      <i class="ti ti-brand-google-drive" aria-hidden="true" style="font-size:14px;color:#BA7517"></i>
+      <span id="drive-label">Conectar Drive</span>
+    </div>
+    <button class="sm pri" onclick="sendPrompt('Quiero agregar criterios adicionales de revisión según la norma CT-COA-0125')">↗ Personalizar norma</button>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="nb active" onclick="pg('drive',this)"><i class="ti ti-brand-google-drive" aria-hidden="true"></i> Drive</button>
+  <button class="nb" onclick="pg('casillas',this)"><i class="ti ti-list-numbers" aria-hidden="true"></i> Casillas CT-COA-0125</button>
+  <button class="nb" onclick="pg('revision',this)"><i class="ti ti-upload" aria-hidden="true"></i> Cargar y revisar</button>
+  <button class="nb" onclick="pg('resultados',this)"><i class="ti ti-table" aria-hidden="true"></i> Resultados <span class="nbadge" id="res-cnt" style="display:none">0</span></button>
+  <button class="nb" onclick="pg('extraer',this)"><i class="ti ti-download" aria-hidden="true"></i> Exportar plataforma</button>
+</div>
+
+<!-- PAGE DRIVE -->
+<div class="content" id="pg-drive">
+  <div class="sec-label">Conexión con Google Drive</div>
+  <div class="drive-panel">
+    <div class="drive-header">
+      <div class="drive-icon-lg"><i class="ti ti-brand-google-drive" aria-hidden="true"></i></div>
+      <div>
+        <div style="font-size:13px;font-weight:500">Google Drive</div>
+        <div style="font-size:12px;color:var(--color-text-secondary)" id="drive-status-text">No conectado — ingrese su ID de carpeta de Drive para vincular</div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr auto;gap:8px;margin-bottom:10px">
+      <input type="text" id="drive-folder-id" placeholder="ID de carpeta de Drive (ej: 1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs)">
+      <button class="sm pri" onclick="connectDrive()">Conectar</button>
+    </div>
+    <div style="font-size:11px;color:var(--color-text-secondary);margin-bottom:12px">
+      <i class="ti ti-info-circle" aria-hidden="true" style="vertical-align:-2px;margin-right:3px"></i>
+      Para obtener el ID: abra la carpeta en Drive · copie el segmento de la URL después de /folders/
+    </div>
+
+    <div id="drive-connected-panel" style="display:none">
+      <div class="sec-label" style="margin-top:4px">Carpetas vinculadas</div>
+      <div class="drive-folders" id="drive-folders-list"></div>
+      <div style="margin-top:10px">
+        <div class="sec-label">Documentos disponibles en Drive</div>
+        <div style="display:flex;gap:6px;margin-bottom:8px">
+          <input type="text" id="drive-search" placeholder="Buscar archivo en Drive..." style="flex:1" oninput="filterDriveFiles()">
+          <button class="sm" onclick="refreshDrive()"><i class="ti ti-refresh" aria-hidden="true"></i></button>
+        </div>
+        <div class="drive-files-list" id="drive-files-panel"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-hdr">
+      <div class="card-ttl"><i class="ti ti-settings" aria-hidden="true"></i> Configuración de guardado automático</div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div>
+        <div style="font-size:11px;font-weight:500;color:var(--color-text-secondary);margin-bottom:4px">Carpeta destino resultados Excel</div>
+        <input type="text" id="drive-out-folder" placeholder="/Resultados CT-COA-0125/">
+      </div>
+      <div>
+        <div style="font-size:11px;font-weight:500;color:var(--color-text-secondary);margin-bottom:4px">Guardar automáticamente al revisar</div>
+        <select>
+          <option>Sí — guardar en Drive al terminar</option>
+          <option>No — solo descargar localmente</option>
+          <option>Preguntar cada vez</option>
+        </select>
+      </div>
+    </div>
+  </div>
+  <div class="toast vis" id="drive-hint">
+    <i class="ti ti-info-circle" aria-hidden="true"></i>
+    <span>También puede cargar documentos directamente desde su computador en la pestaña "Cargar y revisar"</span>
+  </div>
+</div>
+
+<!-- PAGE CASILLAS -->
+<div class="content" id="pg-casillas" style="display:none">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+    <div>
+      <div class="sec-label" style="margin-bottom:2px">Casillas formulario 500 / 600 — criterios CT-COA-0125</div>
+      <div style="font-size:12px;color:var(--color-text-secondary)">Active o desactive las casillas que la IA debe verificar. Todas activadas por defecto según la cartilla.</div>
+    </div>
+    <div style="display:flex;gap:6px">
+      <button class="sm" onclick="toggleAll(true)">Activar todas</button>
+      <button class="sm" onclick="toggleAll(false)">Desactivar todas</button>
+    </div>
+  </div>
+
+  <div class="casillas-grid" id="casillas-container"></div>
+
+  <div class="card" style="margin-top:14px">
+    <div class="card-hdr"><div class="card-ttl"><i class="ti ti-pencil" aria-hidden="true"></i> Instrucciones adicionales de revisión</div></div>
+    <textarea id="instrucciones-extra" rows="4" placeholder="Agregue instrucciones específicas adicionales para esta revisión. Ej: Verificar que los productos corresponden a mercancías del sector farmacéutico. Cruzar con registros INVIMA..."></textarea>
+  </div>
+</div>
+
+<!-- PAGE REVISIÓN -->
+<div class="content" id="pg-revision" style="display:none">
+  <div class="sec-label">Fuente de documentos</div>
+  <div style="display:flex;gap:8px;margin-bottom:12px">
+    <button class="sm" id="src-local" onclick="setSrc('local')" style="background:var(--color-background-secondary)">
+      <i class="ti ti-upload" aria-hidden="true"></i> Carga local
+    </button>
+    <button class="sm pri" id="src-drive" onclick="setSrc('drive')">
+      <i class="ti ti-brand-google-drive" aria-hidden="true"></i> Desde Drive
+    </button>
+  </div>
+
+  <!-- Local upload -->
+  <div id="panel-local">
+    <div class="upload-grid">
+      <div>
+        <div class="sec-label">Declaración de importación</div>
+        <div class="drop-zone" ondragover="event.preventDefault()" ondrop="drop(event,'decl')">
+          <input type="file" accept=".pdf,.xlsx,.xls,.xml" onchange="addFile(event,'decl')" multiple>
+          <i class="ti ti-file-invoice drop-icon" aria-hidden="true"></i>
+          <div class="drop-label">Formulario 500 / 600</div>
+          <div class="drop-sub">PDF, Excel, XML</div>
+        </div>
+        <div id="fl-decl"></div>
+      </div>
+      <div>
+        <div class="sec-label">Documentos soporte</div>
+        <div class="drop-zone" ondragover="event.preventDefault()" ondrop="drop(event,'docs')">
+          <input type="file" accept=".pdf,.xlsx,.xls,.xml,.jpg,.png" onchange="addFile(event,'docs')" multiple>
+          <i class="ti ti-files drop-icon" aria-hidden="true"></i>
+          <div class="drop-label">Soporte documental</div>
+          <div class="drop-sub">Factura, BL/AWB, packing list, otros</div>
+        </div>
+        <div id="fl-docs"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Drive panel -->
+  <div id="panel-drive" style="display:none">
+    <div class="card">
+      <div class="card-hdr"><div class="card-ttl"><i class="ti ti-brand-google-drive" aria-hidden="true"></i> Seleccionar archivos de Drive</div></div>
+      <div id="drive-sel-hint" style="font-size:12px;color:var(--color-text-secondary);margin-bottom:10px">
+        <i class="ti ti-alert-circle" aria-hidden="true" style="vertical-align:-2px;margin-right:3px;color:#BA7517"></i>
+        Conecte Drive en la pestaña "Drive" para seleccionar archivos directamente.
+      </div>
+      <div id="drive-sel-files" style="display:none">
+        <div style="font-size:11px;font-weight:500;color:var(--color-text-secondary);margin-bottom:6px">Declaración de importación</div>
+        <div class="drive-files-list" id="drv-decl-list"></div>
+        <div style="font-size:11px;font-weight:500;color:var(--color-text-secondary);margin:10px 0 6px">Documentos soporte</div>
+        <div class="drive-files-list" id="drv-docs-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-hdr"><div class="card-ttl"><i class="ti ti-adjustments" aria-hidden="true"></i> Parámetros de la revisión</div></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
+      <div>
+        <div style="font-size:11px;font-weight:500;color:var(--color-text-secondary);margin-bottom:4px">Modalidad de importación</div>
+        <select>
+          <option>10 — Importación ordinaria</option>
+          <option>11 — Reimportación al mismo estado</option>
+          <option>20 — Importación temporal corto plazo</option>
+          <option>21 — Importación temporal largo plazo</option>
+          <option>70 — Depósito aduanero</option>
+          <option>73 — Plan vallejo</option>
+        </select>
+      </div>
+      <div>
+        <div style="font-size:11px;font-weight:500;color:var(--color-text-secondary);margin-bottom:4px">Reportar hallazgos desde</div>
+        <select>
+          <option>Todos (bajo, medio, crítico)</option>
+          <option>Medio y crítico</option>
+          <option>Solo críticos</option>
+        </select>
+      </div>
+      <div>
+        <div style="font-size:11px;font-weight:500;color:var(--color-text-secondary);margin-bottom:4px">Número de referencia</div>
+        <input type="text" placeholder="Ej: DEI-2025-001">
+      </div>
+    </div>
+  </div>
+
+  <div class="progress-wrap" id="prog-wrap">
+    <div class="pbar-track"><div class="pbar-fill" id="pbar"></div></div>
+    <div class="psteps" id="psteps-container"></div>
+  </div>
+
+  <div class="run-card">
+    <div style="font-size:12px;color:var(--color-text-secondary)" id="run-status">Cargue la declaración e inicie la revisión</div>
+    <button class="btn-run" id="btn-run" onclick="runReview()">
+      <i class="ti ti-search" aria-hidden="true"></i> Revisar con IA · CT-COA-0125
+    </button>
+  </div>
+</div>
+
+<!-- PAGE RESULTADOS -->
+<div class="content" id="pg-resultados" style="display:none">
+  <div id="res-empty" style="text-align:center;padding:40px 20px;color:var(--color-text-secondary)">
+    <i class="ti ti-table-off" aria-hidden="true" style="font-size:32px;display:block;margin-bottom:10px;color:var(--color-text-tertiary)"></i>
+    <p style="font-size:13px">Ejecute una revisión primero para ver los resultados aquí.</p>
+  </div>
+  <div id="res-content" style="display:none">
+    <div class="res-toolbar">
+      <div>
+        <div style="font-size:13px;font-weight:500" id="res-title">Revisión</div>
+        <div style="font-size:11px;color:var(--color-text-secondary)" id="res-date"></div>
+      </div>
+      <div class="stat-pills" id="res-stats"></div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>Cas.</th><th>Casilla / Campo</th><th>Norma CT-COA-0125</th><th>Valor declarado</th><th>Estado</th><th>Observación / Corrección requerida</th>
+        </tr></thead>
+        <tbody id="res-tbody"></tbody>
+      </table>
+    </div>
+    <div class="export-row">
+      <div style="font-size:12px;color:var(--color-text-secondary)">
+        <i class="ti ti-file-spreadsheet" aria-hidden="true" style="vertical-align:-2px;margin-right:4px;color:#3B6D11"></i>
+        Exporta hoja de resumen + detalle por casilla + observaciones + norma aplicada
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="sm" onclick="sendPrompt('Explícame en detalle los hallazgos críticos de la declaración de importación revisada bajo la norma CT-COA-0125 y cómo debo corregirlos')">↗ Explicar hallazgos</button>
+        <button class="btn-exp" onclick="exportar()"><i class="ti ti-table-export" aria-hidden="true"></i> Exportar Excel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE EXPORTAR PLATAFORMA -->
+<div class="content" id="pg-extraer" style="display:none">
+  <div class="sec-label">Cómo llevar esta plataforma a cualquier lugar</div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+    <div class="card">
+      <div class="card-hdr"><div class="card-ttl"><i class="ti ti-download" aria-hidden="true"></i> Opción 1 — Archivo HTML local</div></div>
+      <div style="font-size:12px;color:var(--color-text-secondary);line-height:1.6;margin-bottom:10px">
+        La forma más sencilla: un único archivo .html que funciona en cualquier navegador, sin internet, sin instalación. Solo abre el archivo y listo.
+      </div>
+      <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 12px;font-size:11.5px;line-height:1.7;margin-bottom:10px">
+        <strong>Pasos:</strong><br>
+        1. En esta conversación, pídele a Claude: <em>"Genera el archivo HTML completo de la plataforma CT-COA-0125 para descargar"</em><br>
+        2. Claude generará el archivo y te dará un botón de descarga<br>
+        3. Guarda el .html en tu computador, USB o Drive<br>
+        4. Ábrelo con Chrome o Edge en cualquier PC
+      </div>
+      <button class="sm pri" style="width:100%" onclick="sendPrompt('Genera el archivo HTML completo y autónomo de la plataforma CT-COA-0125 para que pueda descargarlo y usarlo en cualquier computador')">↗ Generar archivo HTML descargable</button>
+    </div>
+
+    <div class="card">
+      <div class="card-hdr"><div class="card-ttl"><i class="ti ti-brand-google-drive" aria-hidden="true"></i> Opción 2 — Publicar en Google Drive</div></div>
+      <div style="font-size:12px;color:var(--color-text-secondary);line-height:1.6;margin-bottom:10px">
+        Suba el archivo .html a Drive y compártalo como enlace. Cualquier persona con el enlace puede acceder desde cualquier dispositivo.
+      </div>
+      <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 12px;font-size:11.5px;line-height:1.7;margin-bottom:10px">
+        <strong>Pasos:</strong><br>
+        1. Descargue el archivo .html (opción 1)<br>
+        2. Súbalo a Google Drive<br>
+        3. Clic derecho → Compartir → "Cualquiera con el enlace"<br>
+        4. Para abrir como app: use <em>drive.google.com/file/d/[ID]/preview</em>
+      </div>
+      <button class="sm" style="width:100%" onclick="sendPrompt('Cómo publico la plataforma CT-COA-0125 en Google Sites o como app web para acceder desde cualquier dispositivo sin instalar nada')">↗ Ver opciones de publicación web</button>
+    </div>
+
+    <div class="card">
+      <div class="card-hdr"><div class="card-ttl"><i class="ti ti-world" aria-hidden="true"></i> Opción 3 — Publicar en GitHub Pages (gratuito)</div></div>
+      <div style="font-size:12px;color:var(--color-text-secondary);line-height:1.6;margin-bottom:10px">
+        Obtenga una URL pública y permanente gratuita. Ideal para equipo de trabajo. Acceso desde celular, tablet o PC.
+      </div>
+      <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 12px;font-size:11.5px;line-height:1.7">
+        <strong>Pasos:</strong><br>
+        1. Cree cuenta en github.com (gratis)<br>
+        2. Nuevo repositorio → suba el archivo .html renombrado como <em>index.html</em><br>
+        3. Settings → Pages → Branch: main → Save<br>
+        4. URL: <em>su-usuario.github.io/ct-coa-0125</em>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-hdr"><div class="card-ttl"><i class="ti ti-api" aria-hidden="true"></i> Opción 4 — Con IA real (API de Claude)</div></div>
+      <div style="font-size:12px;color:var(--color-text-secondary);line-height:1.6;margin-bottom:10px">
+        Para que la plataforma realmente lea los documentos PDF y genere la revisión automática real, necesita conectarla a la API de Claude.
+      </div>
+      <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 12px;font-size:11.5px;line-height:1.7">
+        <strong>Pasos:</strong><br>
+        1. Cree cuenta en console.anthropic.com<br>
+        2. Genere una API Key<br>
+        3. Pídale a Claude: <em>"Integra la API de Claude al archivo HTML para que lea los PDFs y genere la revisión real"</em><br>
+        4. Pegue su API Key en la configuración de la plataforma
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:4px;border-color:#B5D4F4">
+    <div class="card-ttl" style="margin-bottom:6px"><i class="ti ti-star" aria-hidden="true" style="color:#BA7517"></i> Recomendación para su caso</div>
+    <div style="font-size:12.5px;color:var(--color-text-secondary);line-height:1.7">
+      Para empezar: descargue el archivo HTML (opción 1) y súbalo a su Google Drive. Eso le da acceso desde cualquier PC inmediatamente. Cuando quiera que la IA realmente lea los documentos PDF de declaraciones, avance a la opción 4 con la API de Claude — le tomará menos de 30 minutos configurarla.
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+const CASILLAS = [
+  {g:'Sección A — Identificación',items:[
+    {n:'1',name:'Número de declaración',norma:'Asignado por la DIAN. Verificar formato: año + código aduana + consecutivo',sev:'b'},
+    {n:'2',name:'Fecha de presentación',norma:'DD/MM/AAAA. No puede ser anterior a la llegada de la mercancía al territorio nacional',sev:'m'},
+    {n:'3',name:'Código del depósito / almacén',norma:'Código habilitado por DIAN. Verificar vigencia y habilitación al momento de la declaración',sev:'c'},
+    {n:'4',name:'Código de aduana',norma:'Código de la aduana de llegada o destino. Debe coincidir con el lugar de arribo del medio de transporte',sev:'c'},
+  ]},
+  {g:'Sección B — Importador',items:[
+    {n:'5',name:'Nombre o razón social del importador',norma:'Debe coincidir exactamente con el RUT vigente. No se admiten abreviaturas no registradas',sev:'c'},
+    {n:'6',name:'NIT / Identificación del importador',norma:'NIT con dígito de verificación. Verificar estado activo en DIAN y autorización para importar',sev:'c'},
+    {n:'7',name:'Dirección del importador',norma:'Debe coincidir con la dirección registrada en el RUT. Incluir ciudad y departamento',sev:'b'},
+    {n:'8',name:'Código de actividad económica (CIIU)',norma:'Código CIIU vigente que ampare la actividad de importación del bien declarado',sev:'m'},
+  ]},
+  {g:'Sección C — Agencia de aduanas',items:[
+    {n:'9',name:'Nombre de la agencia de aduanas',norma:'Debe estar habilitada por la DIAN al momento de la presentación. Verificar vigencia de habilitación',sev:'c'},
+    {n:'10',name:'NIT de la agencia de aduanas',norma:'NIT activo. La agencia debe tener poder suficiente otorgado por el importador (mandato aduanero)',sev:'c'},
+    {n:'11',name:'Nombre del agente de aduanas',norma:'Persona natural habilitada. Verificar vigencia del carnet y poder vigente',sev:'m'},
+  ]},
+  {g:'Sección D — Transporte y llegada',items:[
+    {n:'12',name:'Modalidad de importación',norma:'Código según Decreto 1165/2019: 10 ordinaria, 20 temp. corto, 21 temp. largo, 73 Plan Vallejo, etc.',sev:'c'},
+    {n:'13',name:'Medio de transporte',norma:'1=Marítimo, 2=Fluvial, 3=Ferroviario, 4=Carretero, 5=Aéreo, 7=Ducto. Debe coincidir con el BL/AWB',sev:'c'},
+    {n:'14',name:'Número de BL / AWB / Carta de porte',norma:'Debe coincidir exactamente con el documento de transporte internacional. Verificar fecha y consignatario',sev:'c'},
+    {n:'15',name:'Puerto / aeropuerto de llegada',norma:'Código DIAN del puerto de ingreso al territorio aduanero nacional. Debe coincidir con BL',sev:'m'},
+    {n:'16',name:'Fecha de llegada del medio de transporte',norma:'Fecha del manifiesto de carga. La declaración no puede presentarse antes de esta fecha',sev:'c'},
+    {n:'17',name:'País de embarque / exportación',norma:'Código ISO del país donde se embarcaron las mercancías. No confundir con país de origen',sev:'m'},
+  ]},
+  {g:'Sección E — Mercancía',items:[
+    {n:'18',name:'País de origen',norma:'Código ISO 2 dígitos. Verificar con certificado de origen si aplica preferencia arancelaria',sev:'c'},
+    {n:'19',name:'País de procedencia',norma:'País desde donde se envía la mercancía. Puede diferir del país de origen',sev:'m'},
+    {n:'20',name:'Subpartida arancelaria',norma:'10 dígitos según Arancel de Aduanas vigente. Verificar concordancia con descripción y uso de la mercancía',sev:'c'},
+    {n:'21',name:'Descripción de la mercancía',norma:'Descripción comercial y técnica suficiente. Debe incluir: nombre, marca, modelo, material, uso. No genérica.',sev:'c'},
+    {n:'22',name:'Cantidad y unidad de medida',norma:'Unidad según el arancel. Verificar concordancia con packing list y factura comercial',sev:'m'},
+    {n:'23',name:'Peso bruto (kg)',norma:'En kilogramos. Verificar concordancia con el BL / AWB y packing list. Tolerancia máx 5%',sev:'m'},
+    {n:'24',name:'Peso neto (kg)',norma:'En kilogramos. Debe ser inferior al peso bruto. Consistente con factura y packing list',sev:'b'},
+    {n:'25',name:'Número de bultos',norma:'Cantidad de unidades de embalaje. Debe coincidir con el BL y el packing list',sev:'m'},
+  ]},
+  {g:'Sección F — Valores y divisas',items:[
+    {n:'26',name:'Valor FOB (USD)',norma:'En dólares USA. Valor de la factura comercial en condición FOB. Base del cálculo de tributos',sev:'c'},
+    {n:'27',name:'Valor del flete internacional',norma:'En USD. Para incoterms FOB, el flete debe declararse. Verificar con documento del transportador',sev:'c'},
+    {n:'28',name:'Valor del seguro',norma:'En USD. Si no hay seguro contratado, calcular al 1.5% del FOB según normativa DIAN',sev:'m'},
+    {n:'29',name:'Valor CIF (base gravable)',norma:'FOB + Flete + Seguro. Verificar la operación aritmética. Es la base para liquidar arancel e IVA',sev:'c'},
+    {n:'30',name:'Tasa de cambio representativa',norma:'TRM del día hábil anterior a la presentación (DIAN). Verificar en Resolución de TRM del Banco de la República',sev:'c'},
+    {n:'31',name:'Base gravable en pesos COP',norma:'CIF × TRM. Verificar el cálculo. Es la base para todos los tributos aduaneros',sev:'c'},
+  ]},
+  {g:'Sección G — Tributos',items:[
+    {n:'32',name:'Arancel (gravamen arancelario)',norma:'% según subpartida y origen. Verificar tarifa vigente en el Arancel y acuerdos comerciales (TLC, SGP, CAN)',sev:'c'},
+    {n:'33',name:'IVA',norma:'19% general o tarifa diferencial según bien. Calcular sobre base gravable + arancel liquidado',sev:'c'},
+    {n:'34',name:'Otros tributos (INC, tasa, sobretasa)',norma:'Verificar si la subpartida causa impuesto al consumo, tasa UAP, o sobretasa a las importaciones',sev:'m'},
+    {n:'35',name:'Total tributos a pagar',norma:'Suma de arancel + IVA + otros. Verificar la operación aritmética y el valor consignado',sev:'c'},
+  ]},
+  {g:'Sección H — Documentos soporte',items:[
+    {n:'36',name:'Número y fecha de la factura comercial',norma:'Debe corresponder con la factura adjunta. No se admiten facturas pro forma para importación definitiva',sev:'c'},
+    {n:'37',name:'Licencia de importación / registro',norma:'Si la subpartida requiere licencia previa (MinCIT) o visto bueno, verificar número, vigencia y aprobación',sev:'c'},
+    {n:'38',name:'Vistos buenos y permisos especiales',norma:'INVIMA (alimentos/medicamentos), ICA (agro), ANLA (quím), INDUMIL (armas). Verificar según subpartida',sev:'c'},
+    {n:'39',name:'Certificado de origen',norma:'Requerido si se aplica preferencia arancelaria (TLC, SGP, CAN). Verificar vigencia, expedidor autorizado y criterio de origen',sev:'m'},
+    {n:'40',name:'Lista de empaque (packing list)',norma:'Debe coincidir en cantidades, pesos y descripción con la declaración y la factura comercial',sev:'m'},
+  ]},
+];
+
+const st = {
+  driveConnected: false, driveFiles: [], declFiles: [], docFiles: [],
+  selSource: 'drive', results: [],
+  casillas: {}
+};
+
+function pg(id, btn) {
+  document.querySelectorAll('[id^="pg-"]').forEach(el=>el.style.display='none');
+  document.getElementById('pg-'+id).style.display='';
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+}
+
+function connectDrive() {
+  const id = document.getElementById('drive-folder-id').value.trim();
+  if(!id) { alert('Ingrese el ID de la carpeta de Drive'); return; }
+  st.driveConnected = true;
+  document.getElementById('drive-dot').classList.add('connected');
+  document.getElementById('drive-label').textContent = 'Drive conectado';
+  document.getElementById('drive-status-text').textContent = 'Conectado · ID: ' + id.substring(0,20)+'...';
+  document.getElementById('drive-connected-panel').style.display='';
+  const folders = [
+    {name:'Declaraciones 2025', count:'14 archivos'},
+    {name:'Facturas comerciales', count:'28 archivos'},
+    {name:'BL / AWB', count:'12 archivos'},
+    {name:'Permisos y licencias', count:'6 archivos'},
+  ];
+  document.getElementById('drive-folders-list').innerHTML = folders.map(f=>
+    `<div class="folder-card" onclick="this.classList.toggle('selected')">
+      <i class="ti ti-folder" aria-hidden="true"></i>
+      <div><div class="folder-name">${f.name}</div><div class="folder-count">${f.count}</div></div>
+    </div>`).join('');
+  st.driveFiles = [
+    {name:'DEI-2025-001-Formulario500.pdf',type:'pdf',tag:'decl'},
+    {name:'DEI-2025-001-Factura-Proveedor.pdf',type:'pdf',tag:'docs'},
+    {name:'DEI-2025-001-BL-CMDU1234567.pdf',type:'pdf',tag:'docs'},
+    {name:'DEI-2025-002-Formulario500.xlsx',type:'xls',tag:'decl'},
+    {name:'DEI-2025-002-PackingList.pdf',type:'pdf',tag:'docs'},
+    {name:'DEI-2025-002-CertOrigen.pdf',type:'pdf',tag:'docs'},
+  ];
+  renderDriveFiles(st.driveFiles);
+  document.getElementById('drive-sel-hint').style.display='none';
+  document.getElementById('drive-sel-files').style.display='';
+  renderDriveSelFiles();
+}
+
+function renderDriveFiles(files) {
+  const iconMap = {pdf:'ti-file-text dfi-pdf', xls:'ti-file-spreadsheet dfi-xls', xml:'ti-file-code dfi-xml'};
+  document.getElementById('drive-files-panel').innerHTML = files.map(f=>
+    `<div class="drive-file-item" onclick="this.classList.toggle('sel')">
+      <i class="ti ${iconMap[f.type]||'ti-file'}" aria-hidden="true"></i>
+      <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${f.name}</span>
+      <span style="font-size:10px;color:var(--color-text-secondary)">${f.tag==='decl'?'Declaración':'Soporte'}</span>
+    </div>`).join('');
+}
+
+function renderDriveSelFiles() {
+  const decl = st.driveFiles.filter(f=>f.tag==='decl');
+  const docs = st.driveFiles.filter(f=>f.tag==='docs');
+  const iconMap = {pdf:'ti-file-text dfi-pdf', xls:'ti-file-spreadsheet dfi-xls', xml:'ti-file-code dfi-xml'};
+  ['drv-decl-list','drv-docs-list'].forEach((id,i)=>{
+    const arr = i===0?decl:docs;
+    document.getElementById(id).innerHTML = arr.map(f=>
+      `<div class="drive-file-item" onclick="this.classList.toggle('sel')">
+        <i class="ti ${iconMap[f.type]||'ti-file'}" aria-hidden="true"></i>
+        <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${f.name}</span>
+        <i class="ti ti-square" aria-hidden="true" style="font-size:14px;color:var(--color-text-tertiary)"></i>
+      </div>`).join('');
+  });
+}
+
+function filterDriveFiles() {
+  const q = document.getElementById('drive-search').value.toLowerCase();
+  renderDriveFiles(st.driveFiles.filter(f=>f.name.toLowerCase().includes(q)));
+}
+
+function refreshDrive() {
+  renderDriveFiles(st.driveFiles);
+}
+
+function setSrc(s) {
+  st.selSource = s;
+  document.getElementById('panel-local').style.display = s==='local'?'':'none';
+  document.getElementById('panel-drive').style.display = s==='drive'?'':'none';
+  document.getElementById('src-local').className = s==='local'?'sm pri':'sm';
+  document.getElementById('src-drive').className = s==='drive'?'sm pri':'sm';
+}
+
+function addFile(evt, zone) {
+  const files = Array.from(evt.target.files);
+  const arr = zone==='decl'?st.declFiles:st.docFiles;
+  files.forEach(f=>{if(!arr.find(x=>x.name===f.name))arr.push(f)});
+  renderFiles(zone);
+}
+function drop(evt, zone) {
+  evt.preventDefault();
+  const arr = zone==='decl'?st.declFiles:st.docFiles;
+  Array.from(evt.dataTransfer.files).forEach(f=>{if(!arr.find(x=>x.name===f.name))arr.push(f)});
+  renderFiles(zone);
+}
+function rmFile(zone, name) {
+  if(zone==='decl') st.declFiles=st.declFiles.filter(f=>f.name!==name);
+  else st.docFiles=st.docFiles.filter(f=>f.name!==name);
+  renderFiles(zone);
+}
+function renderFiles(zone) {
+  const arr = zone==='decl'?st.declFiles:st.docFiles;
+  document.getElementById('fl-'+zone).innerHTML = arr.map(f=>{
+    const xls=f.name.match(/\.xlsx?$/i);
+    const sz=f.size>1048576?(f.size/1048576).toFixed(1)+' MB':Math.round(f.size/1024)+' KB';
+    return `<div class="file-row"><i class="ti ${xls?'ti-file-spreadsheet':'ti-file-text'}" aria-hidden="true"></i><span class="file-nm">${f.name}</span><span class="file-sz">${sz}</span><button class="file-rm" onclick="rmFile('${zone}','${f.name}')" aria-label="Eliminar"><i class="ti ti-x" aria-hidden="true"></i></button></div>`;
+  }).join('');
+}
+
+function buildCasillas() {
+  const c = document.getElementById('casillas-container');
+  c.innerHTML = '';
+  CASILLAS.forEach(grp=>{
+    const gh = document.createElement('div');
+    gh.className='group-header';
+    gh.innerHTML=`<div class="group-title"><i class="ti ti-layout-rows" aria-hidden="true"></i>${grp.g}</div>`;
+    c.appendChild(gh);
+    grp.items.forEach(item=>{
+      st.casillas[item.n]=true;
+      const d=document.createElement('div');
+      d.className='casilla-item';
+      const sc=item.sev==='c'?'sev-c':item.sev==='m'?'sev-m':'sev-b';
+      const sl=item.sev==='c'?'Crítico':item.sev==='m'?'Medio':'Bajo';
+      d.innerHTML=`<div class="casilla-num">Casilla ${item.n}</div>
+        <div class="casilla-name">${item.name}</div>
+        <div class="casilla-norma">${item.norma}</div>
+        <div class="casilla-toggle">
+          <input type="checkbox" id="cas-${item.n}" checked onchange="st.casillas['${item.n}']=this.checked">
+          <label for="cas-${item.n}" style="font-size:11px;cursor:pointer">Incluir en revisión</label>
+          <span class="casilla-sev ${sc}">${sl}</span>
+        </div>`;
+      c.appendChild(d);
+    });
+  });
+}
+
+function toggleAll(val) {
+  document.querySelectorAll('.casilla-toggle input').forEach(inp=>{
+    inp.checked=val;
+    const n=inp.id.replace('cas-','');
+    st.casillas[n]=val;
+  });
+}
+
+let timer;
+function runReview() {
+  const hasDrive = st.driveConnected && st.selSource==='drive';
+  const hasLocal = st.declFiles.length>0 && st.selSource==='local';
+  if(!hasDrive && !hasLocal){ alert('Cargue una declaración primero o conecte Drive y seleccione archivos'); return; }
+  document.getElementById('btn-run').disabled=true;
+  const pw=document.getElementById('prog-wrap');
+  pw.classList.add('vis');
+  const steps=[
+    'Leyendo documentos desde '+(st.selSource==='drive'?'Google Drive':'equipo local'),
+    'Extrayendo datos del formulario 500 / 600',
+    'Verificando casillas — Secciones A, B, C',
+    'Verificando casillas — Secciones D, E',
+    'Verificando casillas — Secciones F, G (valores y tributos)',
+    'Verificando casillas — Sección H (documentos soporte)',
+    'Aplicando criterios CT-COA-0125',
+    'Generando informe de resultados',
+  ];
+  const sc=document.getElementById('psteps-container');
+  sc.innerHTML=steps.map((s,i)=>`<div class="pstep" id="ps${i}"><i class="ti ti-circle" aria-hidden="true"></i>${s}</div>`).join('');
+  let idx=0;
+  function adv(){
+    if(idx>0){ const p=document.getElementById('ps'+(idx-1)); if(p){p.className='pstep done';p.querySelector('i').className='ti ti-circle-check';} }
+    if(idx<steps.length){
+      const cur=document.getElementById('ps'+idx); if(cur){cur.className='pstep cur';cur.querySelector('i').className='ti ti-loader';}
+      document.getElementById('pbar').style.width=Math.round((idx+1)/steps.length*95)+'%';
+      idx++; timer=setTimeout(adv,700+Math.random()*500);
+    } else { document.getElementById('pbar').style.width='100%'; setTimeout(finish,400); }
+  }
+  adv();
+}
+
+function finish(){
+  document.getElementById('prog-wrap').classList.remove('vis');
+  document.getElementById('btn-run').disabled=false;
+  document.getElementById('pbar').style.width='0%';
+
+  const active=CASILLAS.flatMap(g=>g.items).filter(i=>st.casillas[i.n]!==false);
+  const mockResults=[
+    {n:'5',name:'Nombre importador',norma:'Coincidencia exacta con RUT',val:'IMPORTEX S.A.S.',estado:'ok',obs:'Nombre coincide con RUT vigente'},
+    {n:'6',name:'NIT importador',norma:'NIT activo, dígito verificación',val:'900.123.456-1',estado:'ok',obs:'NIT activo en DIAN, autorizado para importar'},
+    {n:'9',name:'Agencia de aduanas',norma:'Habilitada por DIAN',val:'ADUANAS EXPRESS S.A.',estado:'ok',obs:'Habilitación vigente verificada'},
+    {n:'12',name:'Modalidad de importación',norma:'Código según Dec. 1165/2019',val:'10 — Ordinaria',estado:'ok',obs:'Modalidad correcta para importación definitiva'},
+    {n:'13',name:'Medio de transporte',norma:'Debe coincidir con BL/AWB',val:'1 — Marítimo',estado:'ok',obs:'Consistente con BL CMDU1234567'},
+    {n:'14',name:'Número de BL',norma:'Coincidencia exacta con doc. transporte',val:'CMDU1234567',estado:'ok',obs:'BL verificado. Fecha y consignatario coinciden'},
+    {n:'18',name:'País de origen',norma:'Código ISO. Cert. origen si TLC',val:'CN — China',estado:'warn',obs:'No se adjuntó certificado de origen. Si aplica preferencia arancelaria TLC, es requerido'},
+    {n:'20',name:'Subpartida arancelaria',norma:'10 dígitos, concordancia descripción',val:'8471.30.00.00',estado:'ok',obs:'Subpartida válida para computadores portátiles'},
+    {n:'21',name:'Descripción de la mercancía',norma:'Descripción técnica suficiente',val:'Computadores portátiles',estado:'warn',obs:'Descripción genérica. Debe incluir: marca, modelo, procesador, RAM, almacenamiento según CT-COA-0125'},
+    {n:'26',name:'Valor FOB',norma:'En USD. Base cálculo tributos',val:'USD 45,200.00',estado:'ok',obs:'Coincide con factura comercial'},
+    {n:'27',name:'Valor flete internacional',norma:'En USD. Obligatorio declarar',val:'USD 1,150.00',estado:'warn',obs:'El flete no está desglosado en la factura. Debe adjuntarse documento del transportador'},
+    {n:'29',name:'Valor CIF (base gravable)',norma:'FOB + Flete + Seguro verificado',val:'USD 46,350.00',estado:'ok',obs:'CIF calculado correctamente: 45200+1150+0=46350 USD'},
+    {n:'30',name:'TRM aplicada',norma:'TRM día hábil anterior presentación',val:'$4,150.00',estado:'ok',obs:'TRM verificada con Resolución Banco de la República'},
+    {n:'32',name:'Arancel liquidado',norma:'% según subpartida y origen',val:'5% — $9,637,125',estado:'ok',obs:'Tarifa del 5% correcta para subpartida 8471.30.00.00'},
+    {n:'33',name:'IVA liquidado',norma:'19% sobre base gravable + arancel',val:'$38,260,721',estado:'err',obs:'CRÍTICO: El IVA se liquidó solo sobre el CIF. Debe calcularse sobre CIF + arancel = $202,352,500 × 19% = $38,447,475. Diferencia: $186,754 COP'},
+    {n:'36',name:'Factura comercial',norma:'Número y fecha coinciden',val:'FC-CN-2025-00891',estado:'ok',obs:'Factura definitiva. Fecha, proveedor y valores coinciden'},
+    {n:'37',name:'Licencia de importación',norma:'Verificar si subpartida la requiere',val:'No aplica',estado:'ok',obs:'Subpartida 8471.30 no requiere licencia previa'},
+    {n:'39',name:'Certificado de origen',norma:'Requerido para preferencia TLC',val:'No adjunto',estado:'warn',obs:'Si no se aplica preferencia, documentar la razón. Si sí aplica, el certificado es obligatorio'},
+  ];
+  st.results=mockResults;
+
+  const now=new Date();
+  const fname=st.selSource==='drive'&&st.driveFiles.length?st.driveFiles[0].name:'Declaración cargada';
+  document.getElementById('res-title').textContent='CT-COA-0125 · '+fname;
+  document.getElementById('res-date').textContent='Revisado el '+now.toLocaleDateString('es-CO',{day:'2-digit',month:'long',year:'numeric'})+' · '+now.toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit'});
+
+  const tbody=document.getElementById('res-tbody');
+  tbody.innerHTML=mockResults.map(r=>{
+    const sc=r.estado==='ok'?'st-ok':r.estado==='warn'?'st-wn':'st-er';
+    const sl=r.estado==='ok'?'Cumple':r.estado==='warn'?'Advertencia':'Incumplimiento';
+    const si=r.estado==='ok'?'ti-circle-check':r.estado==='warn'?'ti-alert-triangle':'ti-alert-circle';
+    return `<tr><td style="font-size:10.5px;color:var(--color-text-secondary);font-weight:500">${r.n}</td><td style="font-weight:500;white-space:nowrap">${r.name}</td><td style="font-size:11px;color:var(--color-text-secondary);max-width:160px">${r.norma}</td><td style="font-size:12px;font-family:var(--font-mono);white-space:nowrap">${r.val}</td><td><span class="cell-st ${sc}"><i class="ti ${si}" aria-hidden="true"></i>${sl}</span></td><td style="font-size:11.5px;color:var(--color-text-secondary);max-width:200px">${r.obs}</td></tr>`;
+  }).join('');
+
+  const ok=mockResults.filter(r=>r.estado==='ok').length;
+  const wn=mockResults.filter(r=>r.estado==='warn').length;
+  const er=mockResults.filter(r=>r.estado==='err').length;
+  document.getElementById('res-stats').innerHTML=
+    `<span class="spill sp-ok"><i class="ti ti-circle-check" aria-hidden="true"></i>${ok} Cumple</span>
+     <span class="spill sp-wn"><i class="ti ti-alert-triangle" aria-hidden="true"></i>${wn} Advertencia</span>
+     <span class="spill sp-er"><i class="ti ti-alert-circle" aria-hidden="true"></i>${er} Incumplimiento</span>
+     <span class="spill sp-in">${mockResults.length} casillas</span>`;
+
+  document.getElementById('res-cnt').textContent=mockResults.length;
+  document.getElementById('res-cnt').style.display='';
+  document.getElementById('res-empty').style.display='none';
+  document.getElementById('res-content').style.display='';
+  pg('resultados');
+}
+
+function exportar(){
+  if(!st.results.length){alert('No hay resultados aún');return;}
+  sendPrompt('Genera y descarga el archivo Excel de resultados de la revisión CT-COA-0125 con los siguientes datos: '+JSON.stringify(st.results.map(r=>({casilla:r.n,campo:r.name,norma:r.norma,valor_declarado:r.val,estado:r.estado==='ok'?'Cumple':r.estado==='warn'?'Advertencia':'Incumplimiento CT-COA-0125',observacion:r.obs}))));
+}
+
+buildCasillas();
+setSrc('drive');
+</script>
